@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Transactions</h1>
+<a class="btn btn-primary mb-3" href="{% url 'library:borrow' %}">Borrow Book</a>
+<table class="table">
+<thead><tr><th>Date</th><th>Book</th><th>Member</th><th>Type</th><th>Due</th><th>Returned</th><th>Action</th></tr></thead>
+<tbody>
+  {% for tr in object_list %}
+    <tr>
+      <td>{{ tr.date }}</td>
+      <td>{{ tr.book }}</td>
+      <td>{{ tr.member }}</td>
+      <td>{{ tr.transaction_type }}</td>
+      <td>{{ tr.due_date }}</td>
+      <td>{{ tr.returned_date }}</td>
+      <td>
+        {% if tr.transaction_type == 'BORROW' and not tr.returned_date %}
+          <a class="btn btn-sm btn-success" href="{% url 'library:return' tr.pk %}">Return</a>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7">No transactions.</td></tr>
+  {% endfor %}
+</tbody>
+</table>
+{% endblock %}

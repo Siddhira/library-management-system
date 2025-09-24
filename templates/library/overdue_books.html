@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .overdue-container {
+        max-width: 1000px;
+        margin: 40px auto;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+
+    .overdue-header {
+        padding: 20px;
+        background: linear-gradient(90deg, #e53e3e, #f56565);
+        color: #fff;
+        font-size: 22px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .overdue-header i {
+        font-size: 24px;
+    }
+
+    .table-container {
+        padding: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        background: #f8fafc;
+    }
+
+    th, td {
+        padding: 14px 16px;
+        text-align: left;
+        border-bottom: 1px solid #edf2f7;
+    }
+
+    th {
+        font-weight: 600;
+        color: #2d3748;
+    }
+
+    tbody tr:hover {
+        background: #f9fafb;
+    }
+
+    /* Member name */
+    .member-name {
+        font-weight: 600;
+        color: #2b6cb0;
+    }
+    .member-type {
+        font-size: 0.85rem;
+        color: #718096;
+        display: block;
+    }
+
+    /* Due date highlight */
+    td.due-date {
+        font-weight: 600;
+        color: #e53e3e;
+    }
+
+    /* Empty state */
+    .empty-row td {
+        text-align: center;
+        padding: 30px;
+        color: #718096;
+        font-style: italic;
+    }
+</style>
+
+<div class="overdue-container">
+    <div class="overdue-header">
+        <i class="fas fa-exclamation-triangle"></i>
+        Overdue Books
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Book</th>
+                    <th>Due Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in overdue %}
+                    <tr>
+                        <td>
+                            <span class="member-name">{{ t.member.first_name }} {{ t.member.last_name }}</span>
+                            <span class="member-type">{{ t.member.membership_type }}</span>
+                        </td>
+                        <td>{{ t.book.title }}</td>
+                        <td class="due-date">{{ t.due_date|date:"d M Y" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr class="empty-row">
+                        <td colspan="3">
+                            <i class="fas fa-smile text-success"></i> No overdue books 🎉
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

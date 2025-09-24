@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+{{ block.super }}  {# keep all base.html styles #}
+
+.hero-1 {
+    background: url("{% static 'img/libraryBooks.jpg' %}") no-repeat center center;
+    background-size: cover;
+    color: white;
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+    animation: hero-animate 5s infinite;
+}
+
+@keyframes hero-animate {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+/* Features cards */
+.feature-card {
+    background: #fff;
+    border-radius: 15px;
+    padding: 30px 20px;
+    transition: all 0.4s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+.feature-icon {
+    font-size: 40px;
+    color: #0d6efd;
+    margin-bottom: 15px;
+}
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section id="home" class="py-5 text-center hero-1">
+  <div class="container">
+    <h1 class="display-4 fw-bold">Welcome to the Library Management System</h1>
+    <p class="lead mb-4">
+      Effectively Manage, Track, and Perform Daily Library Operations with Ease.
+    </p>
+    <a href="#features" class="btn btn-primary btn-lg shadow">Explore Features</a>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="py-5 bg-light">
+  <div class="container">
+    <h2 class="text-center mb-5 fw-bold">✨ Features</h2>
+    <div class="row g-4">
+      <!-- Books -->
+      <div class="col-md-4">
+        <div class="feature-card text-center h-100">
+          <div class="feature-icon">
+            <i class="fas fa-book"></i>
+          </div>
+          <h4 class="fw-semibold">Manage Books</h4>
+          <p class="text-muted">Add, update, and track books in the library with ease.</p>
+        </div>
+      </div>
+      <!-- Members -->
+      <div class="col-md-4">
+        <div class="feature-card text-center h-100">
+          <div class="feature-icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <h4 class="fw-semibold">Members</h4>
+          <p class="text-muted">Manage library members and their borrowing activities.</p>
+        </div>
+      </div>
+      <!-- Transactions -->
+      <div class="col-md-4">
+        <div class="feature-card text-center h-100">
+          <div class="feature-icon">
+            <i class="fas fa-exchange-alt"></i>
+          </div>
+          <h4 class="fw-semibold">Transactions</h4>
+          <p class="text-muted">Track issued and returned books with fines if any.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

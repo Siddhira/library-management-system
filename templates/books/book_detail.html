@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    /* 🌟 Hero Section with background */
+    .book-hero {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        height: 220px;
+        position: relative;
+    }
+    .book-hero::after {
+        content: "";
+        position: absolute;
+        bottom: -40px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        height: 80px;
+        background: white;
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -5px 20px rgba(0,0,0,0.15);
+        z-index: 1;
+    }
+
+    /* 📖 Book Detail Card */
+    .book-detail {
+        max-width: 1000px;
+        margin: -120px auto 3rem;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 50px rgba(0,0,0,0.12);
+        padding: 3rem;
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 2rem;
+        position: relative;
+        z-index: 10;
+    }
+    .book-detail img {
+        width: 100%;
+        border-radius: 15px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    }
+
+    /* Info Section */
+    .book-info h2 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.25rem;
+    }
+    .book-info p.author {
+        color: #4a5568;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+    .book-category {
+        display: inline-block;
+        background: #ebf4ff;
+        color: #2b6cb0;
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.35rem 0.9rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+    }
+
+    /* Status badges */
+    .status-badges {
+        display: flex;
+        gap: 0.75rem;
+        margin: 1rem 0;
+        flex-wrap: wrap;
+    }
+    .status-badges .badge {
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+
+    /* Meta box */
+    .book-meta {
+        margin-top: 1.5rem;
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-radius: 15px;
+    }
+    .book-meta div {
+        margin-bottom: 0.5rem;
+        color: #2d3748;
+    }
+
+    /* Description */
+    .book-description {
+        margin-top: 1.5rem;
+        color: #4a5568;
+        line-height: 1.7;
+    }
+
+    /* Actions */
+    .book-actions {
+        margin-top: 2rem;
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    .btn-pill { border-radius: 999px; padding: 0.65rem 1.4rem; font-weight: 600; }
+    .btn-outline { background: #fff; border: 2px solid #e2e8f0; color: #2d3748; }
+    .btn-outline:hover { background: #2d3748; color: #fff; border-color: #2d3748; }
+    .subtext { color: #718096; font-size: 0.9rem; }
+
+    /* Recent Activity (timeline style) */
+    .activity-list {
+        margin-top: 2rem;
+        border-left: 3px solid #e2e8f0;
+        padding-left: 1rem;
+    }
+    .activity-item {
+        margin-bottom: 1rem;
+        position: relative;
+    }
+    .activity-item::before {
+        content: "";
+        position: absolute;
+        left: -1.25rem;
+        top: 5px;
+        width: 12px;
+        height: 12px;
+        background: #3182ce;
+        border-radius: 50%;
+    }
+    .activity-item span { font-size: 0.85rem; color: #718096; }
+
+    /* Admin panel */
+    .admin-panel {
+        margin-top: 2rem;
+        padding: 1.2rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .chip {
+        background: #edf2f7;
+        border-radius: 999px;
+        padding: .35rem .75rem;
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 0.85rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="book-hero"></section>
+
+<section class="container">
+    <div class="book-detail">
+        <!-- Cover -->
+        {% if book.cover %}
+            <img src="{{ book.cover }}" alt="{{ book.title }}">
+        {% else %}
+            <img src="{% static 'img/libraryBooks.jpg' %}" alt="No cover">
+        {% endif %}
+
+        <div class="book-info">
+            <h2>{{ book.title }}</h2>
+            <p class="author">by {{ book.author }}</p>
+
+            {% if book.category %}
+                <span class="book-category">{{ book.category.name }}</span>
+            {% endif %}
+
+            <!-- Status -->
+            <div class="status-badges">
+                <span class="badge bg-success">Available: {{ book.copies_available }}</span>
+                <span class="badge bg-warning text-dark">Borrowed: {{ borrowed_count }}</span>
+                <span class="badge bg-info text-dark">Total: {{ book.copies_total }}</span>
+            </div>
+
+            <!-- Meta -->
+            <div class="book-meta">
+                <div><strong>ISBN:</strong> {{ book.isbn }}</div>
+                <div><strong>Publisher:</strong> {{ book.publisher|default:"—" }}</div>
+                <div><strong>Year:</strong> {{ book.year|default:"—" }}</div>
+            </div>
+
+            <!-- Description -->
+            {% if book.description %}
+                <div class="book-description">{{ book.description }}</div>
+            {% endif %}
+
+            <!-- Actions -->
+            <div class="book-actions">
+                <a href="{% url 'books:book_list' %}" class="btn btn-secondary btn-pill">
+                    <i class="fas fa-arrow-left me-2"></i>Back to List
+                </a>
+                {% if user.is_authenticated %}
+                    {% if can_borrow %}
+                    <button class="btn btn-success btn-pill" data-bs-toggle="modal" data-bs-target="#borrowModal">
+                        <i class="fas fa-hand-holding me-2"></i>Borrow
+                    </button>
+                    {% endif %}
+                    {% if can_return %}
+                    <button class="btn btn-warning btn-pill" data-bs-toggle="modal" data-bs-target="#returnModal">
+                        <i class="fas fa-undo me-2"></i>Return
+                    </button>
+                    {% endif %}
+                    {% if user.is_staff %}
+                    <a href="{% url 'books:book_edit' book.id %}" class="btn btn-outline btn-pill">
+                        <i class="fas fa-edit me-2"></i>Edit
+                    </a>
+                    <a href="{% url 'books:book_delete' book.id %}" class="btn btn-outline btn-pill">
+                        <i class="fas fa-trash-alt me-2"></i>Delete
+                    </a>
+                    {% endif %}
+                {% else %}
+                    <span class="subtext">Login to borrow or return this book.</span>
+                {% endif %}
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="activity-list">
+                <h5 class="mb-3">📌 Recent Activity</h5>
+                {% with txns=book.transaction_set.all|dictsortreversed:"borrow_date" %}
+                    {% for t in txns|slice:":5" %}
+                    <div class="activity-item">
+                        <div><strong>{{ t.member.first_name }} {{ t.member.last_name }}</strong>
+                            <span>borrowed on {{ t.borrow_date|date:"d M Y" }}</span>
+                        </div>
+                        {% if t.return_date %}
+                            <span class="badge bg-secondary">Returned {{ t.return_date|date:"d M Y" }}</span>
+                        {% else %}
+                            {% if t.is_overdue %}
+                                <span class="badge bg-danger">Overdue</span>
+                            {% else %}
+                                <span class="badge bg-success">Active</span>
+                            {% endif %}
+                        {% endif %}
+                        <div class="text-muted small">Due {{ t.due_date|date:"d M Y" }}</div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">No recent transactions.</p>
+                    {% endfor %}
+                {% endwith %}
+            </div>
+
+            <!-- Admin panel -->
+            {% if user.is_staff %}
+            <div class="admin-panel mt-4">
+                <h5 class="mb-3">👨‍💼 Admin Quick Actions</h5>
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label">Borrow for member</label>
+                        <form method="post" action="{% url 'library:borrow' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="book" value="{{ book.id }}" />
+                            <select name="member" class="form-select">
+                                {% for m in all_members %}
+                                <option value="{{ m.id }}">{{ m.first_name }} {{ m.last_name }} ({{ m.membership_type }})</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-success btn-sm mt-2"><i class="fas fa-plus"></i> Borrow</button>
+                        </form>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Return from active borrower</label>
+                        <div class="chips">
+                            {% for t in active_transactions %}
+                                <a href="{% url 'library:return_book' t.id %}" class="chip text-decoration-none">
+                                    {{ t.member.first_name }} {{ t.member.last_name }}
+                                </a>
+                            {% empty %}
+                                <span class="subtext">No active loans for this book.</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Borrow Modal -->
+<div class="modal fade" id="borrowModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirm Borrow</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>Borrow "<strong>{{ book.title }}</strong>" by {{ book.author }}?</p>
+        <p class="mb-0"><strong>Due date:</strong> in 14 days.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <a href="{% url 'books:borrow_book' book.id %}" class="btn btn-success">Confirm Borrow</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Return Modal -->
+<div class="modal fade" id="returnModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirm Return</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>Return "<strong>{{ book.title }}</strong>"?</p>
+        <p class="mb-0">If overdue, fines may apply.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <a href="{% url 'books:return_book' book.id %}" class="btn btn-warning">Confirm Return</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

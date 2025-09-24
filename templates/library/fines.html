@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body {
+        background: #f4f7fb; /* Soft app-like background */
+    }
+
+    .fines-container {
+        max-width: 1100px;
+        margin: 40px auto;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    /* Gradient header */
+    .fines-header {
+        padding: 25px;
+        background: linear-gradient(135deg, #2b6cb0, #4299e1);
+        color: #fff;
+        font-size: 24px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .fines-header i {
+        font-size: 28px;
+    }
+
+    /* Card for table */
+    .table-card {
+        background: #ffffff;
+        padding: 20px 25px;
+        border-bottom-left-radius: 12px;
+        border-bottom-right-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    /* Table */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        background: #edf2f7;
+    }
+
+    th, td {
+        padding: 14px 16px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+        font-weight: 600;
+        color: #2d3748;
+        text-transform: uppercase;
+        font-size: 13px;
+    }
+
+    tbody tr:hover {
+        background: #f9fafb;
+        transition: background 0.2s ease;
+    }
+
+    /* Member styling */
+    .member-name {
+        font-weight: 600;
+        color: #2b6cb0;
+    }
+    .member-type {
+        font-size: 0.85rem;
+        color: #718096;
+    }
+
+    /* Fine styling */
+    .fine-amount {
+        font-weight: 700;
+        color: #e53e3e;
+        font-size: 1rem;
+    }
+
+    /* Action button */
+    .btn-mark-paid {
+        padding: 6px 14px;
+        font-size: 14px;
+        border-radius: 6px;
+        border: 1px solid #38a169;
+        color: #38a169;
+        background: transparent;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-mark-paid:hover {
+        background: #38a169;
+        color: #fff;
+    }
+
+    /* Empty state */
+    .empty-row td {
+        text-align: center;
+        padding: 30px;
+        color: #718096;
+        font-style: italic;
+        background: #f9fafb;
+    }
+</style>
+
+<div class="fines-container">
+    <div class="fines-header">
+        <i class="fas fa-money-bill-wave"></i>
+        Fines Management
+    </div>
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Membership Type</th>
+                    <th>Book</th>
+                    <th>Fine Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t, fine in fines %}
+                    <tr>
+                        <td>
+                            <span class="member-name">{{ t.member.first_name }} {{ t.member.last_name }}</span><br>
+                            <span class="member-type">{{ t.member.email }}</span>
+                        </td>
+                        <td>{{ t.member.membership_type }}</td>
+                        <td><em>{{ t.book.title }}</em></td>
+                        <td class="fine-amount">₹{{ fine }}</td>
+                        <td>
+                            {% if user.is_staff %}
+                            <a href="{% url 'library:mark_fine_paid' t.id %}" class="btn-mark-paid">
+                                <i class="fas fa-check"></i> Mark Paid
+                            </a>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr class="empty-row">
+                        <td colspan="5">
+                            <i class="fas fa-smile text-success"></i> No fines pending ✅
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

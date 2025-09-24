@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+  <h1 class="mb-4 text-center fw-bold">📊 Admin Dashboard</h1>
+  
+  <!-- Stats Cards -->
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 rounded-4 text-center bg-primary text-white">
+        <div class="card-body">
+          <h5 class="card-title">📚 Total Books</h5>
+          <p class="display-5 fw-bold">{{ total_books }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 rounded-4 text-center bg-success text-white">
+        <div class="card-body">
+          <h5 class="card-title">✅ Available Copies</h5>
+          <p class="display-5 fw-bold">{{ available_books }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 rounded-4 text-center bg-warning text-dark">
+        <div class="card-body">
+          <h5 class="card-title">👥 Members</h5>
+          <p class="display-5 fw-bold">{{ total_members }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 rounded-4 text-center bg-info text-white">
+        <div class="card-body">
+          <h5 class="card-title">🔄 Transactions</h5>
+          <p class="display-5 fw-bold">{{ total_transactions }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 rounded-4 text-center bg-secondary text-white">
+        <div class="card-body">
+          <h5 class="card-title">📖 Active Loans</h5>
+          <p class="display-5 fw-bold">{{ active_loans }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 rounded-4 text-center bg-danger text-white">
+        <div class="card-body">
+          <h5 class="card-title">⏰ Overdue</h5>
+          <p class="display-5 fw-bold">{{ overdue_count }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="row mt-5">
+    <div class="col-md-6">
+      <div class="card shadow-sm rounded-4">
+        <div class="card-body">
+          <h5 class="card-title text-center">📈 Books Overview</h5>
+          <canvas id="booksChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm rounded-4">
+        <div class="card-body">
+          <h5 class="card-title text-center">📊 Loan Status</h5>
+          <canvas id="loansChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Books Chart
+  const booksCtx = document.getElementById('booksChart').getContext('2d');
+  new Chart(booksCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Total Books', 'Available Copies'],
+      datasets: [{
+        label: 'Books',
+        data: [{{ total_books }}, {{ available_books }}],
+        backgroundColor: ['#0d6efd', '#198754'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Loans Chart
+  const loansCtx = document.getElementById('loansChart').getContext('2d');
+  new Chart(loansCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Active Loans', 'Overdue'],
+      datasets: [{
+        label: 'Loans',
+        data: [{{ active_loans }}, {{ overdue_count }}],
+        backgroundColor: ['#6c757d', '#dc3545'],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+</script>
+{% endblock %}
